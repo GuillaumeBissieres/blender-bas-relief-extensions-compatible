@@ -7,6 +7,20 @@ import bpy
 import subprocess
 import sys
 import importlib
+import os
+import site
+
+# Blender 5.x retire user site-packages de sys.path.
+# On le réinjecte pour que torch/torchvision/timm installés via pip soient visibles.
+def _inject_user_site():
+    paths = site.getusersitepackages()
+    if isinstance(paths, str):
+        paths = [paths]
+    for p in paths:
+        if p not in sys.path:
+            sys.path.insert(0, p)
+
+_inject_user_site()
 
 REQUIRED_PACKAGES = [
     ("numpy",       "numpy",                 ""),
@@ -14,6 +28,7 @@ REQUIRED_PACKAGES = [
     ("PIL",         "Pillow",                ""),
     ("torch",       "torch",                 ""),
     ("torchvision", "torchvision",           ""),
+    ("timm",        "timm",                   ""),
 ]
 
 
